@@ -45,7 +45,7 @@ sudo ufw status
 
 On Debian, the `Apache Full` profile is not available, so `ufw` is installed and ports for SSH, HTTP, and HTTPS are explicitly allowed.
 
-![ufw status](img/ufw-status.png)
+![ufw status](img/1.png)
 
 ## 2. Self-Signed Certificate with SAN
 
@@ -78,7 +78,7 @@ DNS.2 = olimpo.test
 
 Contents of `files/mercurio.olimpo.test/olimpo.cnf`, used to non-interactively generate the private key and X.509 certificate including the `subjectAltName` field (`*.olimpo.test` and `olimpo.test`) required by modern browsers.
 
-![The file olimpo.cnf](img/olimpo-cnf.png)
+![The file olimpo.cnf](img/2.png)
 
 ```bash
 cd /vagrant/files/mercurio.olimpo.test
@@ -90,7 +90,7 @@ sudo openssl req -x509 -nodes -days 825 -newkey rsa:2048 \
 
 Generates the private key and self-signed certificate using the `olimpo.cnf` template.
 
-![Creating the key and the certificate](img/openssl-config.png)
+![Creating the key and the certificate](img/3.png)
 
 ```bash
 openssl x509 -in /etc/ssl/certs/olimpo.test.crt -noout -text | grep -A 2 "Subject Alternative Name"
@@ -98,7 +98,7 @@ openssl x509 -in /etc/ssl/certs/olimpo.test.crt -noout -text | grep -A 2 "Subjec
 
 Verifies that the Subject Alternative Names (SAN) were properly embedded in the certificate.
 
-![SAN of the certificate](img/san-verificacion.png)
+![SAN of the certificate](img/4.png)
 
 ## 3. Key and Certificate Ownership and Permissions
 
@@ -111,7 +111,7 @@ sudo chmod 644 /etc/ssl/certs/olimpo.test.crt
 
 Sets restrictive ownership, group (`ssl-cert` for the private key), and read permissions on both SSL files.
 
-![Owner and permissions](img/permisos-clave-certificado.png)
+![Owner and permissions](img/5.png)
 
 ## 4. SSL and Redirect for `apolo.olimpo.test`
 
@@ -135,7 +135,7 @@ Sets restrictive ownership, group (`ssl-cert` for the private key), and read per
 
 Port `443` `VirtualHost` definition in `files/mercurio.olimpo.test/apolo.olimpo.test.ssl.conf`, enabling `SSLEngine` and `SSLRequireSSL`.
 
-![apolo.olimpo.test.ssl.conf](img/apolo-ssl-conf.png)
+![apolo.olimpo.test.ssl.conf](img/6.png)
 
 ```bash
 sudo cp /vagrant/files/mercurio.olimpo.test/apolo.olimpo.test.ssl.conf /etc/apache2/sites-available/
@@ -147,11 +147,11 @@ sudo systemctl reload apache2
 
 Copies the configuration, enables the `ssl` module and virtual host, tests syntax, and reloads Apache.
 
-![Configtest and reload](img/apolo-configtest-reload.png)
+![Configtest and reload](img/7.png)
 
 Since the certificate is self-signed, the browser displays an initial security warning; once bypassed, the encrypted site loads:
 
-![apolo by HTTPS](img/https-apolo-pagina.png)
+![apolo by HTTPS](img/8.png)
 
 ```bash
 sudo cp /vagrant/files/mercurio.olimpo.test/apolo.olimpo.test.conf /etc/apache2/sites-available/
@@ -162,11 +162,11 @@ grep Redirect /etc/apache2/sites-available/apolo.olimpo.test.conf
 
 Applies `apolo.olimpo.test.conf` containing `Redirect / https://apolo.olimpo.test/` under `ServerName` on port `80` and reloads Apache.
 
-![Redirect in the configuration](img/apolo-redirect-conf.png)
+![Redirect in the configuration](img/9.png)
 
 Requesting `http://apolo.olimpo.test` in the browser automatically redirects to `https://apolo.olimpo.test`:
 
-![Redirected to https](img/redireccion-apolo.png)
+![Redirected to https](img/10.png)
 
 ## 5. SSL and Redirect for `atenea.olimpo.test`
 
@@ -190,7 +190,7 @@ Requesting `http://apolo.olimpo.test` in the browser automatically redirects to 
 
 Equivalent SSL configuration for `atenea.olimpo.test` in `files/mercurio.olimpo.test/atenea.olimpo.test.ssl.conf` adapting `ServerName`, log paths, and `DocumentRoot`.
 
-![atenea.olimpo.test.ssl.conf](img/atenea-ssl-conf.png)
+![atenea.olimpo.test.ssl.conf](img/11.png)
 
 ```bash
 sudo cp /vagrant/files/mercurio.olimpo.test/atenea.olimpo.test.ssl.conf /etc/apache2/sites-available/
@@ -203,11 +203,11 @@ grep Redirect /etc/apache2/sites-available/atenea.olimpo.test.conf
 
 Enables the Atenea SSL virtual host and activates the `Redirect / https://atenea.olimpo.test/` rule on port `80`.
 
-![Redirect of atenea](img/atenea-redirect-conf.png)
+![Redirect of atenea](img/12.png)
 
 Browser verification of the automatic HTTP-to-HTTPS redirect on `atenea.olimpo.test`:
 
-![Redirected to https](img/redireccion-atenea.png)
+![Redirected to https](img/13.png)
 
 ## 6. Automation and Hurl Tests
 
@@ -217,7 +217,7 @@ hurl --test tests/test-weblab3.hurl
 
 The `apache2-provision.sh` script automates the entire setup as `root` during `vagrant up` (`ufw --force enable`, certificate creation using the full path to `olimpo.cnf`, permissions, copying configurations with `Redirect`, and restarting Apache). The command above validates all four scenarios from the host (`302` redirects on HTTP and `200` responses on HTTPS using `insecure: true`).
 
-![Hurl tests](img/hurl-weblab3.png)
+![Hurl tests](img/14.png)
 
 ### Additional Notes
 
